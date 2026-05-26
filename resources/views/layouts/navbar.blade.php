@@ -1,0 +1,30 @@
+<header class="bg-white shadow">
+
+    <div class="px-6 py-4 flex items-center justify-between">
+
+        <h2 class="text-xl font-semibold text-gray-800">
+            Sistema de Ventas
+        </h2>
+
+        <div class="flex items-center gap-4">
+
+            <span class="text-gray-700">
+                {{ auth()->user()->name }}
+            </span>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+
+                <button
+                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
+
+                    Salir
+
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</header>

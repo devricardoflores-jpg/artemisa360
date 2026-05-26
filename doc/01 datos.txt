@@ -1,0 +1,20 @@
+composer create-project laravel/laravel ventas360
+.env
+composer require laravel/breeze --dev
+php artisan breeze:install blade
+npm install
+npm run dev
+php artisan migrate
+
+Instala Spatie
+composer require spatie/laravel-permission
+
+php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+
+
+
+VALIDAR SPATIE
+
+Abre Tinker:
+
+php artisan tinker
