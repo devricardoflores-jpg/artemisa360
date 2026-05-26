@@ -1,35 +1,34 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Sistema Ventas</title>
 
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
 </head>
 
-<body class="bg-gray-100">
+<body class="bg-gray-100 overflow-x-hidden">
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="min-h-screen flex flex-col">
 
-        {{-- SIDEBAR --}}
+        {{-- MENU --}}
         @include('layouts.sidebar')
 
-        <div class="flex-1 flex flex-col overflow-hidden">
+        {{-- CONTENIDO --}}
+        <main class="flex-1 overflow-y-auto mt-52 md:mt-44 px-4 md:px-6 pb-6">
+            
+            @yield('content')
 
-            {{-- NAVBAR --}}
-            @include('layouts.navbar')
+        </main>
 
-            {{-- CONTENIDO --}}
-            <main class="flex-1 overflow-x-hidden overflow-y-auto p-6">
-
-                @yield('content')
-
-            </main>
-
-        </div>
+        {{-- FOOTER --}}
+        @include('layouts.footer')
 
     </div>
 
