@@ -14,6 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
+use Milon\Barcode\Facades\DNS1DFacade as DNS1D;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Illuminate\Support\Facades\Storage;
+
 class ProductoController extends Controller
 {
     public function index()
@@ -102,9 +106,40 @@ class ProductoController extends Controller
 
             $barcode = rand(1000000000, 9999999999);
 
-            // QR
+            $barcodeImage = DNS1D::getBarcodePNG(
+                $barcode,
+                'C128'
+            );
 
-            $qr = 'QR-' . time();
+            $barcodePath = 'barcode/' . $barcode . '.png';
+
+            Storage::disk('public')->put(
+
+                $barcodePath,
+
+                base64_decode($barcodeImage)
+
+            );
+
+          // QR CODE
+
+                $qr = (string) time();
+
+                $qrPath = 'qrcode/' . $qr . '.svg';
+
+               $qrImage = QrCode::format('svg')
+                ->size(300)
+                ->generate($qr);
+
+                Storage::disk('public')->put(
+
+                    $qrPath,
+
+                    $qrImage
+
+                );
+
+             
 
             // PRODUCTO
 
@@ -125,9 +160,9 @@ class ProductoController extends Controller
 
                 'sku' => $sku,
 
-                'codigo_barras' => $barcode,
+                'codigo_barras' => $barcodePath,
 
-                'codigo_qr' => $qr,
+                'codigo_qr' => $qrPath,
 
                 'descripcion' =>
                     $request->descripcion,
@@ -181,7 +216,7 @@ class ProductoController extends Controller
 
             // STOCK POR SUCURSAL
 
-            if ($request->sucursales) {
+            if (!empty($request->sucursales)) {
 
                 foreach (
                     $request->sucursales
@@ -203,7 +238,10 @@ class ProductoController extends Controller
 
             // KARDEX INICIAL
 
-            if ($request->stock_actual > 0) {
+           if (
+                $request->stock_actual > 0 &&
+                $request->sucursales
+            ) {
 
                 foreach (
                     $request->sucursales
@@ -248,7 +286,7 @@ class ProductoController extends Controller
                 );
 
         } catch (\Exception $e) {
-
+            dd($e->getMessage());
             DB::rollBack();
 
             return back()->with(
@@ -338,6 +376,50 @@ class ProductoController extends Controller
 
         $producto->estado =
             $request->estado ?? 1;
+
+
+            // REGENERAR BARCODE
+
+            $barcode = rand(1000000000, 9999999999);
+
+            $barcodeImage = DNS1D::getBarcodePNG(
+                $barcode,
+                'C128'
+            );
+
+            $barcodePath = 'barcode/' . $barcode . '.png';
+
+            Storage::disk('public')->put(
+
+                $barcodePath,
+
+                base64_decode($barcodeImage)
+
+            );
+
+            $producto->codigo_barras =
+                $barcodePath;
+
+           // QR CODE
+
+            $qr = (string) time();
+
+            $qrPath = 'qrcode/' . $qr . '.svg';
+
+            $qrImage = QrCode::format('svg')
+            ->size(300)
+            ->generate($qr);
+
+            Storage::disk('public')->put(
+
+                $qrPath,
+
+                $qrImage
+
+            );
+
+            $producto->codigo_qr = $qrPath;
+
 
         $producto->save();
 

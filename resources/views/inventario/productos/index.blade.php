@@ -18,6 +18,18 @@
 
     </a>
 
+
+</div>
+
+
+<div class="mb-4">
+
+    <input
+        type="text"
+        id="buscador"
+        placeholder="Buscar producto..."
+        class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
 </div>
 
 <div class="bg-white rounded-2xl shadow overflow-hidden">
@@ -30,8 +42,9 @@
 
                 <th class="p-4">Imagen</th>
                 <th class="p-4 text-left">Producto</th>
-                <th class="p-4 text-left">QR</th>
+         
                 <th class="p-4 text-left">Código</th>
+                       <th class="p-4 text-left">QR</th>
                 <th class="p-4 text-left">Stock</th>
                 <th class="p-4 text-left">Precio</th>
                 <th class="p-4 text-left">Estado</th>
@@ -45,7 +58,7 @@
 
             @foreach($productos as $producto)
 
-            <tr class="border-t hover:bg-gray-50">
+            <tr class="border-t hover:bg-gray-50 fila-producto">
 
                 {{-- IMAGEN --}}
 
@@ -83,28 +96,20 @@
 
                 <td class="p-4 text-center">
 
-                    {!! QrCode::size(70)->generate(
-                        $producto->codigo_qr
-                    ) !!}
-
+                   <img
+                        src="{{ asset('storage/' . $producto->codigo_barras) }}"
+                        width="250"
+                    >
                 </td>
 
                 {{-- BARCODE --}}
 
                 <td class="p-4 text-center">
 
-                    {!! DNS1D::getBarcodeHTML(
-                        $producto->codigo_barras,
-                        'C128',
-                        1.5,
-                        40
-                    ) !!}
-
-                    <div class="text-xs mt-1">
-
-                        {{ $producto->codigo_barras }}
-
-                    </div>
+                   <img
+                    src="{{ asset('storage/' . $producto->codigo_qr) }}"
+                    width="150"
+                >
 
                 </td>
 
@@ -217,5 +222,36 @@
     </table>
 
 </div>
+
+
+<script>
+
+document
+    .getElementById('buscador')
+    .addEventListener('keyup', function() {
+
+        let texto = this.value.toLowerCase();
+
+        let filas = document.querySelectorAll(
+            '.fila-producto'
+        );
+
+        filas.forEach(function(fila) {
+
+            let contenido =
+                fila.innerText.toLowerCase();
+
+            if (contenido.includes(texto)) {
+
+                fila.style.display = '';
+
+            } else {
+
+                fila.style.display = 'none';
+            }
+        });
+    });
+
+</script>
 
 @endsection
